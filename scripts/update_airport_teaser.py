@@ -40,7 +40,7 @@ import sys
 import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
 from urllib.request import Request, urlopen
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -93,7 +93,11 @@ def extract_og_image(page_html: str) -> str | None:
         r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
         page_html,
     )
-    return match.group(1) if match else None
+    if not match:
+        return None
+    # haber.aero bazen adresi "https:/wp-content/..." (alan adi eksik) veriyor.
+    url = re.sub(r"^https?:/(?!/)", "https://haber.aero/", html.unescape(match.group(1)))
+    return urljoin("https://haber.aero/", url)
 
 
 def extract_title(page_html: str) -> str | None:

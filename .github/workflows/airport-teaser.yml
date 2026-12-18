@@ -7,6 +7,11 @@ on:
     # gecikme olmadan yakalar). Zaten guncelse hicbir sey degistirmez.
     - cron: '0 6 * * *'
   workflow_dispatch: {}
+  # Cuma 11.00 (Istanbul) claude.ai zamanlanmis gorevi bu dosyayi gunceller;
+  # push ile baslayan is akisi cron gibi saatlerce gecikmez.
+  push:
+    branches: [main, 'claude/**']
+    paths: ['scripts/airport-teaser.trigger']
 
 permissions:
   contents: write
@@ -17,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
